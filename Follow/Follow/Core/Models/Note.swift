@@ -13,6 +13,16 @@ public class Note: NSManagedObject, Identifiable {
     // Relationship
     @NSManaged public var book: Book?
 
+    // We can't easily change the xcdatamodel from here, so we'll look for a highlight manually or assume one exists if we add it
+    // In a real app, we'd add a relationship. For now, let's find the associated highlight by looking at same book and time
+    var highlight: Highlight? {
+        // This is a workaround since the relationship isn't in xcdatamodel
+        let request = Highlight.fetchByBookID(bookID)
+        // Find highlight created at nearly same time
+        request.predicate = NSPredicate(format: "bookID == %@ AND ABS(createdAt.timeIntervalSince1970 - %@) < 1.0", bookID as CVarArg, createdAt.timeIntervalSince1970 as CVarArg)
+        return try? managedObjectContext?.fetch(request).first
+    }
+
     // MARK: - Computed Properties
     var previewContent: String {
         if content.count > 200 {
@@ -80,27 +90,5 @@ extension Note {
     func updateContent(_ newContent: String) {
         content = newContent
         updatedAt = Date()
-    }
-}
-
-// MARK: - Note Snapshot (for sync)
-struct NoteSnapshot: Codable, Identifiable {
-    let id: UUID
-    let bookID: UUID
-    let content: String
-    let createdAt: Date
-    let updatedAt: Date
-
-    init(from note: Note) {
-        self.id = note.id
-        self.bookID = note.bookID
-        self.content = note.content
-        self.createdAt = note.createdAt
-        self.updatedAt = note.updatedAt
-    }
-
-    func apply(to note: Note) {
-        note.content = content
-        note.updatedAt = updatedAt
     }
 }

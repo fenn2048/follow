@@ -40,12 +40,12 @@ extension Color {
         return String(format: "%02X%02X%02X", r, g, b)
     }
 
-    // MARK: - WeChat Colors
-    static let wechatGreen = Color(hex: "07C160")
-    static let wechatBackground = Color(hex: "F7F7F7")
-    static let wechatDarkBackground = Color(hex: "111111")
-    static let wechatCard = Color.white
-    static let wechatDarkCard = Color(hex: "1E1E1E")
+    // MARK: - Follow Colors (Design System)
+    static let followAccent = Color(hex: "4C4C4C")
+    static let followBackground = Color(hex: "FFFFFF")
+    static let followSurface = Color(hex: "F7F7F8")
+    static let followInk = Color(hex: "1A1A1A")
+    static let followSecondaryText = Color(hex: "8A8A8A")
 
     // MARK: - System Colors
     static let systemBackground = Color(NSColor.windowBackgroundColor)
@@ -58,18 +58,8 @@ extension Color {
     static let tertiaryLabel = Color(NSColor.tertiaryLabelColor)
     static let quaternaryLabel = Color(NSColor.quaternaryLabelColor)
 
-    // MARK: - Fill Colors
-    static let systemFill = Color(NSColor.systemFill)
-    static let secondarySystemFill = Color(NSColor.secondarySystemFill)
-    static let tertiarySystemFill = Color(NSColor.tertiarySystemFill)
-    static let quaternarySystemFill = Color(NSColor.quaternarySystemFill)
-
     // MARK: - Separator Colors
-    static let separator = Color(NSColor.separatorColor)
-    static let opaqueSeparator = Color(NSColor.separatorColor)
-
-    // MARK: - Link Color
-    static let link = Color(NSColor.linkColor)
+    static let separator = Color(hex: "EEEEEE")
 
     // MARK: - Dynamic Colors
     static func dynamicColor(light: Color, dark: Color) -> Color {
@@ -81,46 +71,6 @@ extension Color {
             }
         })
     }
-
-    // MARK: - Reader Preset Colors
-    static let readerBackground = Color.white
-    static let readerDarkBackground = Color(hex: "1A1A1A")
-    static let readerSepiaBackground = Color(hex: "F5E6C8")
-    static let readerGreenBackground = Color(hex: "CCE8CF")
-
-    // MARK: - Highlight Colors
-    static let highlightYellow = Color(hex: "FFEB3B").opacity(0.4)
-    static let highlightGreen = Color(hex: "4CAF50").opacity(0.4)
-    static let highlightBlue = Color(hex: "2196F3").opacity(0.4)
-    static let highlightPink = Color(hex: "E91E63").opacity(0.4)
-    static let highlightPurple = Color(hex: "9C27B0").opacity(0.4)
-}
-
-// MARK: - Gradient Presets
-extension LinearGradient {
-    static let wechatGreen = LinearGradient(
-        colors: [Color(hex: "07C160"), Color(hex: "06AD56")],
-        startPoint: .top,
-        endPoint: .bottom
-    )
-
-    static let readingProgress = LinearGradient(
-        colors: [Color(hex: "07C160"), Color(hex: "05A34E")],
-        startPoint: .leading,
-        endPoint: .trailing
-    )
-
-    static let sunset = LinearGradient(
-        colors: [Color(hex: "FF6B6B"), Color(hex: "FFE66D")],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let ocean = LinearGradient(
-        colors: [Color(hex: "667EEA"), Color(hex: "764BA2")],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
 }
 
 // MARK: - NSColor Extensions

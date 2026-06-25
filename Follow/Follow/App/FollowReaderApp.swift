@@ -82,7 +82,7 @@ struct ContentView: View {
                 )
             }
         }
-        .navigationTitle("FollowReader")
+        .navigationTitle("Follow")
         .toolbar {
             ToolbarItem(placement: .navigation) {
                 Button(action: { appState.toggleSidebar() }) {

@@ -20,17 +20,16 @@ struct LibraryView: View {
 
             // Content
             if books.isEmpty {
-                emptyState
+                EmptyStateView.emptyLibrary {
+                    appState.showImportDialog = true
+                }
             } else {
                 bookGrid
             }
         }
-        .background(Color(NSColor.windowBackgroundColor))
+        .background(Color.followBackground)
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             handleDrop(providers: providers)
-        }
-        .sheet(isPresented: $viewModel.showingSortOptions) {
-            SortOptionsSheet(sortType: $viewModel.sortType)
         }
         .alert("Delete Book", isPresented: $viewModel.showingDeleteAlert) {
             Button("Cancel", role: .cancel) { }
@@ -46,67 +45,63 @@ struct LibraryView: View {
 
     // MARK: - Header
     private var libraryHeader: some View {
-        HStack {
+        HStack(spacing: 16) {
             // Search
             HStack {
                 Image(systemName: "magnifyingglass")
-                    .foregroundColor(.secondary)
-                TextField("Search books...", text: $viewModel.searchText)
+                    .foregroundColor(.followSecondaryText)
+                TextField("Search library...", text: $viewModel.searchText)
                     .textFieldStyle(.plain)
+                    .font(.custom("Inter", size: 14))
             }
-            .padding(8)
-            .background(Color(NSColor.controlBackgroundColor))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color.followSurface)
             .cornerRadius(8)
+            .frame(maxWidth: 300)
 
             Spacer()
 
             // Sort Button
-            Button(action: { viewModel.showingSortOptions = true }) {
-                HStack(spacing: 4) {
-                    Image(systemName: viewModel.sortType.icon)
-                    Text(viewModel.sortType.displayName)
+            Menu {
+                ForEach(SortType.allCases) { type in
+                    Button(action: { viewModel.updateSortType(type) }) {
+                        HStack {
+                            Text(type.displayName)
+                            if viewModel.sortType == type {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
                 }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "line.3.horizontal.decrease.circle")
+                    Text("Sort")
+                }
+                .font(.custom("Inter", size: 13).weight(.medium))
+                .foregroundColor(.followInk)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color.followSurface)
+                .cornerRadius(8)
             }
-            .buttonStyle(.plain)
-            .padding(8)
-            .background(Color(NSColor.controlBackgroundColor))
-            .cornerRadius(8)
+            .menuStyle(.borderlessButton)
 
             // Add Book Button
             Button(action: { appState.showImportDialog = true }) {
                 Image(systemName: "plus")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.white)
+                    .padding(8)
+                    .background(Color.followAccent)
+                    .clipShape(Circle())
             }
             .buttonStyle(.plain)
-            .padding(8)
-            .background(Color.accentColor)
-            .foregroundColor(.white)
-            .cornerRadius(8)
         }
-        .padding()
-    }
-
-    // MARK: - Empty State
-    private var emptyState: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "books.vertical")
-                .font(.system(size: 60))
-                .foregroundColor(.secondary)
-
-            Text("Your Library is Empty")
-                .font(.title2)
-                .fontWeight(.medium)
-
-            Text("Drag and drop EPUB, PDF, or TXT files here to add books")
-                .font(.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-
-            Button("Import Books") {
-                appState.showImportDialog = true
-            }
-            .buttonStyle(.borderedProminent)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
+        .background(Color.followBackground)
     }
 
     // MARK: - Book Grid
@@ -114,21 +109,22 @@ struct LibraryView: View {
         ScrollView {
             LazyVGrid(
                 columns: [
-                    GridItem(.adaptive(minimum: 150, maximum: 200), spacing: 20)
+                    GridItem(.adaptive(minimum: 160, maximum: 200), spacing: 24)
                 ],
-                spacing: 20
+                spacing: 32
             ) {
                 ForEach(filteredBooks) { book in
                     BookCellView(book: book)
-                        .contextMenu {
-                            bookContextMenu(for: book)
-                        }
                         .onTapGesture {
                             openBook(book)
                         }
+                        .contextMenu {
+                            bookContextMenu(for: book)
+                        }
                 }
             }
-            .padding()
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
         }
     }
 
@@ -223,60 +219,5 @@ struct LibraryView: View {
         }
 
         return true
-    }
-}
-
-// MARK: - Sort Options Sheet
-struct SortOptionsSheet: View {
-    @Binding var sortType: SortType
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(spacing: 20) {
-            Text("Sort Books By")
-                .font(.headline)
-
-            VStack(spacing: 12) {
-                ForEach(SortType.allCases) { type in
-                    Button(action: {
-                        sortType = type
-                        dismiss()
-                    }) {
-                        HStack {
-                            Image(systemName: type.icon)
-                                .frame(width: 24)
-                            Text(type.displayName)
-                            Spacer()
-                            if sortType == type {
-                                Image(systemName: "checkmark")
-                                    .foregroundColor(.accentColor)
-                            }
-                        }
-                        .padding()
-                        .background(Color(NSColor.controlBackgroundColor))
-                        .cornerRadius(8)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            Button("Cancel") {
-                dismiss()
-            }
-            .buttonStyle(.bordered)
-        }
-        .padding()
-        .frame(width: 300)
-    }
-}
-
-// MARK: - View Context Extension
-extension NSManagedObjectContext {
-    func saveContextOrLog() {
-        do {
-            try save()
-        } catch {
-            print("Failed to save context: \(error)")
-        }
     }
 }

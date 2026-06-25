@@ -23,7 +23,7 @@ struct SearchView: View {
                 }
             }
         }
-        .background(Color(NSColor.windowBackgroundColor))
+        .background(Color.followBackground)
         .onAppear {
             isSearchFocused = true
         }
@@ -33,19 +33,17 @@ struct SearchView: View {
     private var searchBar: some View {
         HStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
-                .foregroundColor(.secondary)
+                .foregroundColor(.followSecondaryText)
 
             TextField("Search in book...", text: $searchText)
                 .textFieldStyle(.plain)
                 .focused($isSearchFocused)
-                .onSubmit {
-                    // Search is triggered by binding
-                }
+                .font(.custom("Inter", size: 14))
 
             if !searchText.isEmpty {
                 Button(action: { searchText = "" }) {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.followSecondaryText)
                 }
                 .buttonStyle(.plain)
             }
@@ -53,12 +51,14 @@ struct SearchView: View {
             // Result count
             if !searchResults.isEmpty {
                 Text("\(searchResults.count) results")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.custom("Inter", size: 12))
+                    .foregroundColor(.followSecondaryText)
             }
         }
         .padding(12)
-        .background(Color(NSColor.controlBackgroundColor))
+        .background(Color.followSurface)
+        .cornerRadius(8)
+        .padding(12)
     }
 
     // MARK: - No Results View
@@ -66,12 +66,13 @@ struct SearchView: View {
         VStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 32))
-                .foregroundColor(.secondary)
+                .foregroundColor(.followSecondaryText)
             Text("No results found")
-                .font(.headline)
+                .font(.custom("Inter", size: 16).weight(.semibold))
+                .foregroundColor(.followInk)
             Text("Try different keywords")
-                .font(.caption)
-                .foregroundColor(.secondary)
+                .font(.custom("Inter", size: 13))
+                .foregroundColor(.followSecondaryText)
         }
         .frame(maxWidth: .infinity)
         .padding(40)
@@ -83,8 +84,8 @@ struct SearchView: View {
             // Navigation Controls
             HStack {
                 Text("\(currentResultIndex.map { $0 + 1 } ?? 0) of \(searchResults.count)")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.custom("Inter", size: 12))
+                    .foregroundColor(.followSecondaryText)
 
                 Spacer()
 
@@ -102,9 +103,9 @@ struct SearchView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(Color(NSColor.windowBackgroundColor))
+            .background(Color.followSurface)
 
             Divider()
 
@@ -163,37 +164,36 @@ struct SearchResultRowView: View {
             VStack {
                 if let page = result.pageNumber {
                     Text("P\(page + 1)")
-                        .font(.caption)
-                        .fontWeight(.medium)
+                        .font(.custom("Inter", size: 12).weight(.medium))
                 } else if let chapter = result.chapterIndex {
                     Text("Ch\(chapter + 1)")
-                        .font(.caption)
-                        .fontWeight(.medium)
+                        .font(.custom("Inter", size: 12).weight(.medium))
                 }
             }
             .frame(width: 40)
-            .foregroundColor(.accentColor)
+            .foregroundColor(.followAccent)
 
             // Content
             VStack(alignment: .leading, spacing: 4) {
                 // Highlighted text
                 highlightedText(result.previewText, searchText: searchText)
-                    .font(.body)
+                    .font(.custom("Inter", size: 14))
                     .lineLimit(3)
+                    .foregroundColor(.followInk)
 
                 // Context
                 if result.context != result.previewText {
                     Text(result.context)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.custom("Inter", size: 12))
+                        .foregroundColor(.followSecondaryText)
                         .lineLimit(2)
                 }
             }
 
             Spacer()
         }
-        .padding(12)
-        .background(isSelected ? Color.accentColor.opacity(0.15) : Color.clear)
+        .padding(16)
+        .background(isSelected ? Color.followAccent.opacity(0.1) : Color.clear)
         .contentShape(Rectangle())
     }
 
@@ -204,76 +204,10 @@ struct SearchResultRowView: View {
         return parts.enumerated().reduce(Text("")) { result, element in
             let (index, part) = element
             if index > 0 {
-                return result + Text(searchText).foregroundColor(.accentColor).bold() + Text(part)
+                return result + Text(searchText).foregroundColor(.followAccent).bold() + Text(part)
             } else {
                 return result + Text(part)
             }
         }
-    }
-}
-
-// MARK: - Search Panel
-struct SearchPanel: View {
-    @Binding var isPresented: Bool
-    @Binding var searchText: String
-    let searchResults: [SearchResult]
-    let onSelect: (SearchResult) -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            // Header
-            HStack {
-                Text("Search")
-                    .font(.headline)
-                Spacer()
-                Button(action: { isPresented = false }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.secondary)
-                }
-                .buttonStyle(.plain)
-            }
-            .padding()
-
-            // Search View
-            SearchView(
-                searchText: $searchText,
-                searchResults: searchResults,
-                onSelect: { result in
-                    onSelect(result)
-                    isPresented = false
-                }
-            )
-        }
-        .frame(height: 400)
-        .background(Color(NSColor.windowBackgroundColor))
-    }
-}
-
-// MARK: - Search Preview
-struct SearchView_Previews: PreviewProvider {
-    static var previews: some View {
-        let sampleResults = [
-            SearchResult(
-                pageNumber: 10,
-                chapterIndex: nil,
-                context: "This is a sample text with the search term included for preview purposes",
-                matchRange: ("" as NSString).range(of: "search"),
-                previewText: "...with the search term included..."
-            ),
-            SearchResult(
-                pageNumber: 25,
-                chapterIndex: nil,
-                context: "Another occurrence of the search term in a different context",
-                matchRange: ("" as NSString).range(of: "search"),
-                previewText: "...occurrence of the search term..."
-            )
-        ]
-
-        SearchView(
-            searchText: .constant("search"),
-            searchResults: sampleResults,
-            onSelect: { _ in }
-        )
-        .frame(width: 400, height: 500)
     }
 }

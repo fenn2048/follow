@@ -3,127 +3,107 @@ import SwiftUI
 // MARK: - Reader View
 struct ReaderView: View {
     let book: Book
-
     @EnvironmentObject var appState: AppState
     @StateObject private var viewModel: ReaderViewModel
+
     @State private var showSidebar = false
     @State private var showSearch = false
     @State private var showSettings = false
+    @State private var showUI = true
 
     init(book: Book) {
         self.book = book
-        self._viewModel = StateObject(wrappedValue: ReaderViewModel(book: book))
+        _viewModel = StateObject(wrappedValue: ReaderViewModel(book: book))
     }
 
     var body: some View {
         ZStack {
-            // Background
+            // Main content
             viewModel.readerBackgroundColor
                 .ignoresSafeArea()
 
-            // Content
+            readerContent
+                .padding(.horizontal, appState.isSidebarVisible ? 40 : 80)
+
+            // Overlays
             VStack(spacing: 0) {
-                // Top Toolbar
-                ReaderToolbar(
-                    book: book,
-                    showSidebar: $showSidebar,
-                    showSearch: $showSearch,
-                    showSettings: $showSettings
-                )
-
-                // Reader Content
-                ZStack {
-                    // Main Content
-                    readerContent
-                        .gesture(
-                            DragGesture(minimumDistance: 50)
-                                .onEnded { value in
-                                    if value.translation.width < 0 {
-                                        // Swipe left - next page
-                                        viewModel.nextPage()
-                                    } else if value.translation.width > 0 {
-                                        // Swipe right - previous page
-                                        viewModel.previousPage()
-                                    }
-                                }
-                        )
-
-                    // Sidebar
-                    if showSidebar {
-                        HStack(spacing: 0) {
-                            TOCView(
-                                items: viewModel.tableOfContents,
-                                currentItem: viewModel.currentTOCItem,
-                                onSelect: { item in
-                                    viewModel.navigateToItem(item)
-                                    showSidebar = false
-                                }
-                            )
-                            .frame(width: 280)
-                            .background(Color(NSColor.windowBackgroundColor))
-
-                            Spacer()
-                        }
-                        .transition(.move(edge: .leading))
-                    }
-
-                    // Search Panel
-                    if showSearch {
-                        VStack {
-                            SearchView(
-                                searchText: $viewModel.searchText,
-                                searchResults: viewModel.searchResults,
-                                onSelect: { result in
-                                    viewModel.navigateToSearchResult(result)
-                                    showSearch = false
-                                }
-                            )
-                            Spacer()
-                        }
-                        .transition(.move(edge: .top))
-                    }
+                if showUI {
+                    ReaderToolbar(
+                        book: book,
+                        showSidebar: $showSidebar,
+                        showSearch: $showSearch,
+                        showSettings: $showSettings
+                    )
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
-                .animation(.easeInOut(duration: 0.3), value: showSidebar)
-                .animation(.easeInOut(duration: 0.3), value: showSearch)
 
-                // Bottom Bar
-                PageIndicator(
-                    currentPage: viewModel.currentPage,
-                    totalPages: viewModel.totalPages,
-                    percentage: viewModel.percentage,
-                    onPageChange: { page in
-                        viewModel.goToPage(page)
-                    }
-                )
+                Spacer()
+
+                if showUI {
+                    PageIndicator(
+                        currentPage: viewModel.currentPage,
+                        totalPages: viewModel.totalPages,
+                        percentage: viewModel.progressPercentage,
+                        onPageChange: { viewModel.goToPage($0) }
+                    )
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
 
-            // Settings Panel
-            if showSettings {
-                Color.black.opacity(0.3)
-                    .ignoresSafeArea()
-                    .onTapGesture {
-                        showSettings = false
-                    }
+            // Sidebar overlay
+            if showSidebar {
+                HStack(spacing: 0) {
+                    TOCView(book: book, viewModel: viewModel)
+                        .frame(width: 300)
+                        .background(viewModel.readerBackgroundColor)
+                        .shadow(color: .black.opacity(0.1), radius: 20, x: 10)
+                        .transition(.move(edge: .leading))
 
-                HStack {
+                    Color.black.opacity(0.01)
+                        .onTapGesture {
+                            withAnimation(.springResponse) {
+                                showSidebar = false
+                            }
+                        }
+
                     Spacer()
-                    ReaderSettingsPanel(
-                        fontSize: $viewModel.fontSize,
-                        fontFamily: $viewModel.fontFamily,
-                        lineSpacing: $viewModel.lineSpacing,
-                        paragraphSpacing: $viewModel.paragraphSpacing,
-                        backgroundColor: $viewModel.backgroundColor,
-                        textColor: $viewModel.textColor,
-                        isSinglePage: $viewModel.isSinglePage
-                    )
-                    .frame(width: 300)
-                    .background(Color(NSColor.windowBackgroundColor))
-                    .transition(.move(edge: .trailing))
+                }
+                .ignoresSafeArea()
+            }
+
+            // Settings Popover
+            if showSettings {
+                VStack {
+                    HStack {
+                        Spacer()
+                        ReaderSettingsPanel(
+                            fontSize: $viewModel.fontSize,
+                            fontFamily: $viewModel.fontFamily,
+                            lineSpacing: $viewModel.lineSpacing,
+                            paragraphSpacing: $viewModel.paragraphSpacing,
+                            backgroundColor: $viewModel.readerBackgroundColor,
+                            textColor: $viewModel.readerTextColor,
+                            isSinglePage: $viewModel.isSinglePage
+                        )
+                        .frame(width: 320, height: 480)
+                        .background(Color.followSurface)
+                        .cornerRadius(12)
+                        .shadow(color: .black.opacity(0.1), radius: 20, y: 10)
+                        .padding(.top, 60)
+                        .padding(.trailing, 20)
+                    }
+                    Spacer()
                 }
             }
         }
         .onAppear {
             viewModel.loadLastReadingPosition()
+            // Auto hide UI after 3 seconds
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                withAnimation {
+                    showUI = false
+                }
+            }
         }
         .onDisappear {
             viewModel.saveReadingProgress()
@@ -136,9 +116,6 @@ struct ReaderView: View {
         }
         .keyboardShortcut(.rightArrow, modifiers: []) {
             viewModel.nextPage()
-        }
-        .keyboardShortcut("f", modifiers: .control) {
-            toggleFullScreen()
         }
     }
 
@@ -170,15 +147,12 @@ struct ReaderView: View {
         }
         // Middle third - toggle UI
         else {
-            withAnimation {
-                showSettings = false
+            withAnimation(.springResponse) {
+                showUI.toggle()
+                if showSettings { showSettings = false }
+                if showSidebar { showSidebar = false }
             }
         }
-    }
-
-    // MARK: - Toggle Full Screen
-    private func toggleFullScreen() {
-        NSApp.keyWindow?.toggleFullScreen(nil)
     }
 }
 
@@ -194,54 +168,52 @@ struct ReaderToolbar: View {
     var body: some View {
         HStack {
             // Back Button
-            Button(action: { appState.selectedBook = nil }) {
+            Button(action: { withAnimation { appState.selectedBook = nil } }) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(.followInk)
             }
             .buttonStyle(.plain)
-            .padding(8)
+            .padding(12)
 
-            // Title
+            Spacer()
+
+            // Center Title
             Text(book.wrappedTitle)
-                .font(.system(size: 14, weight: .medium))
+                .font(.custom("Inter", size: 14).weight(.medium))
+                .foregroundColor(.followInk)
                 .lineLimit(1)
 
             Spacer()
 
             // Toolbar Buttons
-            HStack(spacing: 16) {
-                // Sidebar Toggle
-                Button(action: { withAnimation { showSidebar.toggle() } }) {
-                    Image(systemName: showSidebar ? "sidebar.squares.left" : "sidebar.left")
-                        .font(.system(size: 16))
+            HStack(spacing: 20) {
+                Button(action: { withAnimation(.springResponse) { showSidebar.toggle() } }) {
+                    Image(systemName: "list.bullet")
                 }
                 .buttonStyle(.plain)
 
-                // Search
-                Button(action: { withAnimation { showSearch.toggle() } }) {
+                Button(action: { withAnimation(.springResponse) { showSearch.toggle() } }) {
                     Image(systemName: "magnifyingglass")
-                        .font(.system(size: 16))
                 }
                 .buttonStyle(.plain)
 
-                // Settings
-                Button(action: { withAnimation { showSettings.toggle() } }) {
-                    Image(systemName: "textformat.size")
-                        .font(.system(size: 16))
-                }
-                .buttonStyle(.plain)
-
-                // Full Screen
-                Button(action: { NSApp.keyWindow?.toggleFullScreen(nil) }) {
-                    Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .font(.system(size: 16))
+                Button(action: { withAnimation(.springResponse) { showSettings.toggle() } }) {
+                    Image(systemName: "textformat")
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal)
+            .foregroundColor(.followInk)
+            .padding(.trailing, 20)
         }
-        .padding(.vertical, 8)
-        .background(Color(NSColor.windowBackgroundColor).opacity(0.9))
+        .frame(height: 52)
+        .background(Color.followBackground.opacity(0.95))
+        .overlay(
+            Rectangle()
+                .fill(Color.followSurface)
+                .frame(height: 1),
+            alignment: .bottom
+        )
     }
 }
 
@@ -252,52 +224,40 @@ struct PageIndicator: View {
     let percentage: Double
     let onPageChange: (Int) -> Void
 
-    @State private var isEditing = false
-    @State private var editingPage: Double = 0
-
     var body: some View {
         VStack(spacing: 8) {
-            // Progress Bar
-            Slider(
-                value: Binding(
-                    get: { Double(currentPage) },
-                    set: { newValue in
-                        editingPage = newValue
-                        if !isEditing {
-                            onPageChange(Int(newValue))
-                        }
-                    }
-                ),
-                in: 0...Double(max(totalPages - 1, 1)),
-                step: 1
-            ) {
-                Text("Page")
-            } minimumValueLabel: {
-                Text("1")
-                    .font(.caption)
-            } maximumValueLabel: {
-                Text("\(totalPages)")
-                    .font(.caption)
+            // Minimalist Progress Bar
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Rectangle()
+                        .fill(Color.followSurface)
+                        .frame(height: 4)
+
+                    Rectangle()
+                        .fill(Color.followAccent)
+                        .frame(width: geo.size.width * CGFloat(percentage), height: 4)
+                }
+                .cornerRadius(2)
             }
-            .tint(.accentColor)
-            .padding(.horizontal)
+            .frame(height: 4)
+            .padding(.horizontal, 40)
 
             // Page Info
             HStack {
-                Text("Page \(currentPage + 1) of \(totalPages)")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                Text("\(currentPage + 1) / \(totalPages)")
+                    .font(.custom("Inter", size: 12))
+                    .foregroundColor(.followSecondaryText)
 
                 Spacer()
 
                 Text("\(Int(percentage * 100))%")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.custom("Inter", size: 12))
+                    .foregroundColor(.followSecondaryText)
             }
-            .padding(.horizontal)
+            .padding(.horizontal, 40)
+            .padding(.bottom, 12)
         }
-        .padding(.vertical, 12)
-        .background(Color(NSColor.windowBackgroundColor).opacity(0.9))
+        .background(Color.followBackground.opacity(0.95))
     }
 }
 
@@ -314,105 +274,78 @@ struct ReaderSettingsPanel: View {
     @StateObject private var fontManager = FontManager.shared
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                // Page Mode
-                GroupBox("Page Mode") {
-                    Picker("Mode", selection: $isSinglePage) {
-                        Text("Single Page").tag(true)
-                        Text("Double Page").tag(false)
+        VStack(alignment: .leading, spacing: 24) {
+            Text("Appearance")
+                .font(.custom("Inter", size: 16).weight(.bold))
+                .foregroundColor(.followInk)
+
+            // Layout Mode
+            VStack(alignment: .leading, spacing: 10) {
+                Text("LAYOUT")
+                    .font(.custom("Inter", size: 11).weight(.semibold))
+                    .foregroundColor(.followSecondaryText)
+
+                Picker("", selection: $isSinglePage) {
+                    Text("Single Page").tag(true)
+                    Text("Dual Page").tag(false)
+                }
+                .pickerStyle(.segmented)
+            }
+
+            // Typography
+            VStack(alignment: .leading, spacing: 16) {
+                Text("TYPOGRAPHY")
+                    .font(.custom("Inter", size: 11).weight(.semibold))
+                    .foregroundColor(.followSecondaryText)
+
+                // Font Family
+                Picker("Font", selection: $fontFamily) {
+                    ForEach(fontManager.availableFonts, id: \.name) { font in
+                        Text(font.displayName).tag(font.name)
                     }
-                    .pickerStyle(.segmented)
                 }
 
                 // Font Size
-                GroupBox("Font Size") {
-                    HStack {
-                        Text("A")
-                            .font(.system(size: 12))
-                        Slider(value: $fontSize, in: 12...32, step: 1)
-                        Text("A")
-                            .font(.system(size: 20))
-                    }
-                    Text("\(Int(fontSize))pt")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                HStack {
+                    Image(systemName: "textformat.size.smaller")
+                    Slider(value: $fontSize, in: 12...32, step: 1)
+                    Image(systemName: "textformat.size.larger")
                 }
+                .foregroundColor(.followSecondaryText)
+            }
 
-                // Font Family
-                GroupBox("Font") {
-                    Picker("Font", selection: $fontFamily) {
-                        ForEach(fontManager.availableFonts, id: \.name) { font in
-                            Text(font.displayName).tag(font.name)
-                        }
-                    }
-                }
+            // Theme
+            VStack(alignment: .leading, spacing: 12) {
+                Text("THEME")
+                    .font(.custom("Inter", size: 11).weight(.semibold))
+                    .foregroundColor(.followSecondaryText)
 
-                // Line Spacing
-                GroupBox("Line Spacing") {
-                    HStack {
-                        Image(systemName: "text.justify.leading")
-                            .font(.system(size: 12))
-                        Slider(value: $lineSpacing, in: 1.0...3.0, step: 0.1)
-                        Image(systemName: "text.justify.leading")
-                            .font(.system(size: 16))
-                    }
-                    Text("\(String(format: "%.1f", lineSpacing))x")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-
-                // Paragraph Spacing
-                GroupBox("Paragraph Spacing") {
-                    HStack {
-                        Image(systemName: "paragraphspacing")
-                            .font(.system(size: 12))
-                        Slider(value: $paragraphSpacing, in: 0...24, step: 2)
-                        Image(systemName: "paragraphspacing")
-                            .font(.system(size: 16))
-                    }
-                    Text("\(Int(paragraphSpacing))pt")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-
-                // Background Color
-                GroupBox("Background") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 8) {
-                        ForEach(PresetBackgroundColors.backgrounds, id: \.name) { preset in
-                            Circle()
-                                .fill(preset.color)
-                                .frame(width: 32, height: 32)
-                                .overlay(
-                                    Circle()
-                                        .stroke(Color.primary, lineWidth: backgroundColor == preset.color ? 2 : 0)
-                                )
-                                .onTapGesture {
+                HStack(spacing: 12) {
+                    ForEach(PresetBackgroundColors.backgrounds.prefix(4), id: \.name) { preset in
+                        Circle()
+                            .fill(preset.color)
+                            .frame(width: 32, height: 32)
+                            .overlay(
+                                Circle()
+                                    .stroke(Color.followAccent, lineWidth: backgroundColor == preset.color ? 2 : 0)
+                            )
+                            .onTapGesture {
+                                withAnimation {
                                     backgroundColor = preset.color
+                                    // Update text color based on background
+                                    if preset.name == "Dark" || preset.name == "Black" {
+                                        textColor = Color(hex: "E5E2E1")
+                                    } else {
+                                        textColor = Color(hex: "1A1A1A")
+                                    }
                                 }
-                        }
-                    }
-                }
-
-                // Text Color
-                GroupBox("Text Color") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 8) {
-                        ForEach(PresetBackgroundColors.textColors, id: \.name) { preset in
-                            Circle()
-                                .fill(preset.color)
-                                .frame(width: 32, height: 32)
-                                .overlay(
-                                    Circle()
-                                        .stroke(Color.primary, lineWidth: textColor == preset.color ? 2 : 0)
-                                )
-                                .onTapGesture {
-                                    textColor = preset.color
-                                }
-                        }
+                            }
                     }
                 }
             }
-            .padding()
+
+            Spacer()
         }
+        .padding(24)
     }
 }

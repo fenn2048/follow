@@ -16,7 +16,7 @@ struct Theme {
     )
 }
 
-// MARK: - Theme Colors (WeChat Style)
+// MARK: - Theme Colors (Readest/Follow Style)
 struct ThemeColors {
     let background: Color
     let card: Color
@@ -28,30 +28,30 @@ struct ThemeColors {
     let warning: Color
     let error: Color
 
-    // Light Theme
+    // Light Theme (Based on Design System)
     static let light = ThemeColors(
-        background: Color(hex: "F7F7F7"),
-        card: Color.white,
-        primaryText: Color(hex: "191919"),
-        secondaryText: Color(hex: "999999"),
-        accent: Color(hex: "07C160"),
-        separator: Color(hex: "E5E5E5"),
+        background: Color(hex: "FFFFFF"),
+        card: Color(hex: "F7F7F8"),
+        primaryText: Color(hex: "1A1A1A"),
+        secondaryText: Color(hex: "8A8A8A"),
+        accent: Color(hex: "4C4C4C"),
+        separator: Color(hex: "EEEEEE"),
         success: Color(hex: "07C160"),
         warning: Color(hex: "FF9500"),
-        error: Color(hex: "FF3B30")
+        error: Color(hex: "BA1A1A")
     )
 
-    // Dark Theme
+    // Dark Theme (Derived from Design System and Reader Dark Mode)
     static let dark = ThemeColors(
-        background: Color(hex: "111111"),
-        card: Color(hex: "1E1E1E"),
-        primaryText: Color(hex: "E5E5E5"),
-        secondaryText: Color(hex: "888888"),
-        accent: Color(hex: "07C160"),
-        separator: Color(hex: "2A2A2A"),
+        background: Color(hex: "1A1A1A"),
+        card: Color(hex: "2A2A2A"),
+        primaryText: Color(hex: "E5E2E1"),
+        secondaryText: Color(hex: "8A8A8A"),
+        accent: Color(hex: "C8C6C6"),
+        separator: Color(hex: "313030"),
         success: Color(hex: "07C160"),
         warning: Color(hex: "FF9500"),
-        error: Color(hex: "FF453A")
+        error: Color(hex: "FFDAD6")
     )
 }
 
@@ -61,28 +61,28 @@ struct ReaderColors {
     let textColor: Color
     let tintColor: Color
 
-    // Light Reader
+    // Light Reader (Paper-like)
     static let lightReader = ReaderColors(
-        background: Color.white,
-        textColor: Color(hex: "333333"),
-        tintColor: Color(hex: "07C160")
+        background: Color(hex: "FFFFFF"),
+        textColor: Color(hex: "1A1A1A"),
+        tintColor: Color(hex: "4C4C4C")
     )
 
     // Dark Reader
     static let darkReader = ReaderColors(
         background: Color(hex: "1A1A1A"),
-        textColor: Color(hex: "CCCCCC"),
-        tintColor: Color(hex: "07C160")
+        textColor: Color(hex: "E5E2E1"),
+        tintColor: Color(hex: "C8C6C6")
     )
 
-    // Sepia Reader
+    // Sepia Reader (Soft Warm)
     static let sepiaReader = ReaderColors(
-        background: Color(hex: "F5E6C8"),
-        textColor: Color(hex: "5B4636"),
-        tintColor: Color(hex: "8B4513")
+        background: Color(hex: "F7F3F2"),
+        textColor: Color(hex: "383435"),
+        tintColor: Color(hex: "4C4C4C")
     )
 
-    // Green Reader (Eye Protection)
+    // Green Reader (Eye Protection - Keeping original or matching style)
     static let greenReader = ReaderColors(
         background: Color(hex: "CCE8CF"),
         textColor: Color(hex: "2D4A32"),
@@ -93,47 +93,35 @@ struct ReaderColors {
 // MARK: - Preset Background Colors
 struct PresetBackgroundColors {
     static let backgrounds: [(name: String, color: Color)] = [
-        ("White", Color.white),
-        ("Light Gray", Color(hex: "F5F5F5")),
+        ("White", Color(hex: "FFFFFF")),
+        ("Off White", Color(hex: "F7F7F8")),
+        ("Paper", Color(hex: "F7F3F2")),
         ("Sepia", Color(hex: "F5E6C8")),
         ("Green", Color(hex: "CCE8CF")),
-        ("Light Blue", Color(hex: "E3F2FD")),
-        ("Lavender", Color(hex: "F3E5F5")),
-        ("Pink", Color(hex: "FCE4EC")),
-        ("Dark Gray", Color(hex: "333333")),
+        ("Dark", Color(hex: "1A1A1A")),
         ("Black", Color.black)
     ]
 
     static let textColors: [(name: String, color: Color)] = [
-        ("Black", Color.black),
-        ("Dark Gray", Color(hex: "333333")),
-        ("Gray", Color(hex: "666666")),
-        ("Brown", Color(hex: "5B4636")),
-        ("Dark Green", Color(hex: "2D4A32")),
-        ("Navy", Color(hex: "1A237E")),
-        ("White", Color.white),
-        ("Light Gray", Color(hex: "CCCCCC"))
+        ("Ink", Color(hex: "1A1A1A")),
+        ("Charcoal", Color(hex: "4C4C4C")),
+        ("Gray", Color(hex: "8A8A8A")),
+        ("Paper Text", Color(hex: "E5E2E1")),
+        ("White", Color.white)
     ]
 }
 
 // MARK: - Color Extensions
 extension Color {
-    // WeChat Green
-    static let wechatGreen = Color(hex: "07C160")
+    // Design System Primary
+    static let followAccent = Color(hex: "4C4C4C")
 
-    // WeChat Background
-    static let wechatBackground = Color(hex: "F7F7F7")
-    static let wechatDarkBackground = Color(hex: "111111")
+    // Design System Backgrounds
+    static let followBackground = Color(hex: "FFFFFF")
+    static let followSurface = Color(hex: "F7F7F8")
 
-    // WeChat Card
-    static let wechatCard = Color.white
-    static let wechatDarkCard = Color(hex: "1E1E1E")
-
-    // Reader Preset Colors
-    static let readerBackground = Color.white
-    static let readerDarkBackground = Color(hex: "1A1A1A")
-    static let readerSepiaBackground = Color(hex: "F5E6C8")
-    static let readerGreenBackground = Color(hex: "CCE8CF")
+    static let followInk = Color(hex: "1A1A1A")
+    static let followSecondaryText = Color(hex: "8A8A8A")
 
     // System Colors (macOS)
     static let systemBackground = Color(NSColor.windowBackgroundColor)
@@ -146,53 +134,21 @@ extension Color {
     static let tertiaryLabel = Color(NSColor.tertiaryLabelColor)
     static let quaternaryLabel = Color(NSColor.quaternaryLabelColor)
 
-    // Fill Colors
-    static let systemFill = Color(NSColor.systemFill)
-    static let secondarySystemFill = Color(NSColor.secondarySystemFill)
-    static let tertiarySystemFill = Color(NSColor.tertiarySystemFill)
-    static let quaternarySystemFill = Color(NSColor.quaternarySystemFill)
-
     // Separator Colors
-    static let separator = Color(NSColor.separatorColor)
-    static let opaqueSeparator = Color(NSColor.separatorColor)
-
-    // Link Color
-    static let link = Color(NSColor.linkColor)
-}
-
-// MARK: - Dynamic Color Provider
-struct DynamicColor {
-    let light: Color
-    let dark: Color
-
-    func color(for colorScheme: ColorScheme) -> Color {
-        colorScheme == .dark ? dark : light
-    }
+    static let separator = Color(hex: "EEEEEE")
 }
 
 // MARK: - Gradient Presets
 struct GradientPresets {
-    static let wechatGreen = LinearGradient(
-        colors: [Color(hex: "07C160"), Color(hex: "06AD56")],
+    static let followAccent = LinearGradient(
+        colors: [Color(hex: "4C4C4C"), Color(hex: "353535")],
         startPoint: .top,
         endPoint: .bottom
     )
 
     static let readingProgress = LinearGradient(
-        colors: [Color(hex: "07C160"), Color(hex: "05A34E")],
+        colors: [Color(hex: "4C4C4C"), Color(hex: "1A1A1A")],
         startPoint: .leading,
         endPoint: .trailing
-    )
-
-    static let sunset = LinearGradient(
-        colors: [Color(hex: "FF6B6B"), Color(hex: "FFE66D")],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    static let ocean = LinearGradient(
-        colors: [Color(hex: "667EEA"), Color(hex: "764BA2")],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
     )
 }
