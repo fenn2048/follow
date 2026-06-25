@@ -30,26 +30,23 @@ extension View {
     // MARK: - Card Style
     func cardStyle(
         backgroundColor: Color = Color(NSColor.windowBackgroundColor),
-        cornerRadius: CGFloat = 12,
-        shadowRadius: CGFloat = 4
+        cornerRadius: CGFloat = 8,
+        shadowRadius: CGFloat = 0
     ) -> some View {
         self
             .background(backgroundColor)
             .cornerRadius(cornerRadius)
-            .shadow(color: .black.opacity(0.1), radius: shadowRadius, y: 2)
+            .if(shadowRadius > 0) {
+                -bash.shadow(color: .black.opacity(0.05), radius: shadowRadius, y: 2)
+            }
     }
 
-    // MARK: - WeChat Style Card
-    func wechatCardStyle() -> some View {
+    // MARK: - Follow Style Card (Based on Stitch Design)
+    func followCardStyle() -> some View {
         self
-            .background(Color(NSColor.windowBackgroundColor))
-            .cornerRadius(12)
-            .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
-    }
-
-    // MARK: - Shake Gesture
-    func onShake(perform action: @escaping () -> Void) -> some View {
-        self.modifier(ShakeDetector(action: action))
+            .background(Color.followSurface)
+            .cornerRadius(8)
+            // Design System says: Use shadows sparingly. Only for floating modals or popovers.
     }
 
     // MARK: - Keyboard Shortcuts
@@ -114,19 +111,6 @@ struct NSRectCorner: OptionSet {
     static let bottomLeft = NSRectCorner(rawValue: 1 << 2)
     static let bottomRight = NSRectCorner(rawValue: 1 << 3)
     static let allCorners: NSRectCorner = [.topLeft, .topRight, .bottomLeft, .bottomRight]
-}
-
-// MARK: - Shake Detector
-struct ShakeDetector: ViewModifier {
-    let action: () -> Void
-
-    func body(content: Content) -> some View {
-        content
-            .onAppear()
-            .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("deviceDidShakeNotification"))) { _ in
-                action()
-            }
-    }
 }
 
 // MARK: - Keyboard Shortcut Handler

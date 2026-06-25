@@ -16,11 +16,9 @@ class AppState: ObservableObject {
 
     // MARK: - Reader Settings
     @Published var fontSize: Double = 16
-    @Published var fontFamily: String = "System"
+    @Published var fontFamily: String = "Inter"
     @Published var lineSpacing: Double = 1.5
-    @Published var paragraphSpacing: Double = 8
-    @Published var backgroundColor: Color = .white
-    @Published var textColor: Color = .black
+    @Published var paragraphSpacing: Double = 16
     @Published var brightness: Double = 1.0
 
     // MARK: - Sync Settings
@@ -97,9 +95,9 @@ class AppState: ObservableObject {
     // MARK: - Settings Persistence
     private func loadSettings() {
         fontSize = userDefaults.double(forKey: "fontSize") == 0 ? 16 : userDefaults.double(forKey: "fontSize")
-        fontFamily = userDefaults.string(forKey: "fontFamily") ?? "System"
+        fontFamily = userDefaults.string(forKey: "fontFamily") ?? "Inter"
         lineSpacing = userDefaults.double(forKey: "lineSpacing") == 0 ? 1.5 : userDefaults.double(forKey: "lineSpacing")
-        paragraphSpacing = userDefaults.double(forKey: "paragraphSpacing") == 0 ? 8 : userDefaults.double(forKey: "paragraphSpacing")
+        paragraphSpacing = userDefaults.double(forKey: "paragraphSpacing") == 0 ? 16 : userDefaults.double(forKey: "paragraphSpacing")
         brightness = userDefaults.double(forKey: "brightness") == 0 ? 1.0 : userDefaults.double(forKey: "brightness")
 
         syncBooksEnabled = userDefaults.bool(forKey: "syncBooksEnabled")
@@ -107,8 +105,13 @@ class AppState: ObservableObject {
         syncNotesEnabled = userDefaults.bool(forKey: "syncNotesEnabled")
         syncSettingsEnabled = userDefaults.bool(forKey: "syncSettingsEnabled")
 
-        isDarkMode = userDefaults.bool(forKey: "isDarkMode")
-        currentTheme = isDarkMode ? .dark : .light
+        // Prioritize system dark mode if not explicitly set
+        if userDefaults.object(forKey: "isDarkMode") != nil {
+            isDarkMode = userDefaults.bool(forKey: "isDarkMode")
+            currentTheme = isDarkMode ? .dark : .light
+        } else {
+            setupTheme()
+        }
     }
 
     private func saveSettings() {
@@ -128,31 +131,5 @@ class AppState: ObservableObject {
     // MARK: - Import
     func importBooks(from urls: [URL]) {
         ImportManager.shared.importBooks(from: urls)
-    }
-}
-
-// MARK: - Sync Status
-enum SyncStatus: Equatable {
-    case idle
-    case syncing
-    case completed
-    case error(String)
-
-    var icon: String {
-        switch self {
-        case .idle: return "icloud"
-        case .syncing: return "arrow.triangle.2.circlepath.icloud"
-        case .completed: return "checkmark.icloud"
-        case .error: return "exclamationmark.icloud"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .idle: return .secondary
-        case .syncing: return .blue
-        case .completed: return .green
-        case .error: return .red
-        }
     }
 }

@@ -33,8 +33,8 @@ struct EPUBReaderView: View {
             fontSize: viewModel.fontSize,
             fontFamily: viewModel.fontFamily,
             lineSpacing: viewModel.lineSpacing,
-            backgroundColor: viewModel.backgroundColor,
-            textColor: viewModel.textColor,
+            backgroundColor: viewModel.readerBackgroundColor,
+            textColor: viewModel.readerTextColor,
             onPageChange: { page in
                 viewModel.currentPage = page
                 viewModel.saveReadingProgress()

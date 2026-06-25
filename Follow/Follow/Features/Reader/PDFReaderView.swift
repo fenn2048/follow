@@ -47,7 +47,7 @@ struct PDFReaderView: View {
             document: document,
             currentPage: $viewModel.currentPage,
             isSinglePage: $viewModel.isSinglePage,
-            backgroundColor: viewModel.backgroundColor
+            backgroundColor: viewModel.readerBackgroundColor
         )
     }
 }

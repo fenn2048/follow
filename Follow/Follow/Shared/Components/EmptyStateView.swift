@@ -4,54 +4,76 @@ import SwiftUI
 struct EmptyStateView: View {
     let title: String
     let message: String
-    let systemImage: String
+    let systemImage: String?
+    let customImage: String? // Name of image in assets
     var actionTitle: String?
     var action: (() -> Void)?
 
     init(
         title: String,
         message: String,
-        systemImage: String,
+        systemImage: String? = nil,
+        customImage: String? = nil,
         actionTitle: String? = nil,
         action: (() -> Void)? = nil
     ) {
         self.title = title
         self.message = message
         self.systemImage = systemImage
+        self.customImage = customImage
         self.actionTitle = actionTitle
         self.action = action
     }
 
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: systemImage)
-                .font(.system(size: 60))
-                .foregroundColor(.secondary)
+        VStack(spacing: 24) {
+            if let customImage = customImage {
+                Image(customImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 240, height: 240)
+            } else if let systemImage = systemImage {
+                Image(systemName: systemImage)
+                    .font(.system(size: 60))
+                    .foregroundColor(.followSecondaryText)
+            }
 
             VStack(spacing: 8) {
                 Text(title)
-                    .font(.title2)
-                    .fontWeight(.medium)
+                    .font(.custom("Inter", size: 24).weight(.semibold))
+                    .foregroundColor(.followInk)
                     .multilineTextAlignment(.center)
 
                 Text(message)
-                    .font(.body)
-                    .foregroundColor(.secondary)
+                    .font(.custom("Inter", size: 16))
+                    .foregroundColor(.followSecondaryText)
                     .multilineTextAlignment(.center)
+                    .padding(.horizontal, 40)
             }
 
             if let actionTitle = actionTitle, let action = action {
                 Button(action: action) {
                     Text(actionTitle)
-                        .font(.headline)
+                        .font(.custom("Inter", size: 14).weight(.medium))
                         .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 8)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(FollowButtonStyle())
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding()
+        .background(Color.followBackground)
+    }
+}
+
+// MARK: - Follow Button Style
+struct FollowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(Color.followAccent)
+            .foregroundColor(.white)
+            .cornerRadius(8)
+            .opacity(configuration.isPressed ? 0.8 : 1.0)
     }
 }
 
@@ -59,9 +81,10 @@ struct EmptyStateView: View {
 extension EmptyStateView {
     static func emptyLibrary(action: @escaping () -> Void) -> EmptyStateView {
         EmptyStateView(
-            title: "Your Library is Empty",
-            message: "Drag and drop EPUB, PDF, or TXT files here to add books",
-            systemImage: "books.vertical",
+            title: "Your library is empty",
+            message: "A minimalist space for your digital collection. Drag and drop books here to begin.",
+            systemImage: "books.vertical", // Fallback if custom image not found
+            customImage: "EmptyLibraryIllustration",
             actionTitle: "Import Books",
             action: action
         )
@@ -69,122 +92,10 @@ extension EmptyStateView {
 
     static func emptyNotes() -> EmptyStateView {
         EmptyStateView(
-            title: "No Notes Yet",
-            message: "Highlight text while reading to add notes",
-            systemImage: "note.text"
+            title: "No notes yet",
+            message: "Capture thoughts and highlights as you read. They will appear here for your review.",
+            systemImage: "note.text",
+            customImage: "EmptyNotesIllustration"
         )
-    }
-
-    static func emptySearch() -> EmptyStateView {
-        EmptyStateView(
-            title: "No Results Found",
-            message: "Try different keywords",
-            systemImage: "magnifyingglass"
-        )
-    }
-
-    static func emptyBookmarks() -> EmptyStateView {
-        EmptyStateView(
-            title: "No Bookmarks",
-            message: "Bookmark pages to quickly navigate to them later",
-            systemImage: "bookmark"
-        )
-    }
-
-    static func error(message: String, retryAction: @escaping () -> Void) -> EmptyStateView {
-        EmptyStateView(
-            title: "Something Went Wrong",
-            message: message,
-            systemImage: "exclamationmark.triangle",
-            actionTitle: "Try Again",
-            action: retryAction
-        )
-    }
-
-    static func noConnection(retryAction: @escaping () -> Void) -> EmptyStateView {
-        EmptyStateView(
-            title: "No Internet Connection",
-            message: "Please check your network settings and try again",
-            systemImage: "wifi.slash",
-            actionTitle: "Retry",
-            action: retryAction
-        )
-    }
-}
-
-// MARK: - Loading State View
-struct LoadingStateView: View {
-    let message: String
-
-    init(message: String = "Loading...") {
-        self.message = message
-    }
-
-    var body: some View {
-        VStack(spacing: 16) {
-            ProgressView()
-                .progressViewStyle(.circular)
-
-            Text(message)
-                .font(.body)
-                .foregroundColor(.secondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-// MARK: - Error State View
-struct ErrorStateView: View {
-    let title: String
-    let message: String
-    let retryAction: () -> Void
-
-    var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 48))
-                .foregroundColor(.red)
-
-            VStack(spacing: 8) {
-                Text(title)
-                    .font(.headline)
-
-                Text(message)
-                    .font(.body)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-
-            Button("Retry", action: retryAction)
-                .buttonStyle(.borderedProminent)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding()
-    }
-}
-
-// MARK: - Preview
-struct EmptyStateView_Previews: PreviewProvider {
-    static var previews: some View {
-        Group {
-            EmptyStateView.emptyLibrary(action: {})
-                .previewDisplayName("Empty Library")
-
-            EmptyStateView.emptyNotes()
-                .previewDisplayName("Empty Notes")
-
-            EmptyStateView.emptySearch()
-                .previewDisplayName("Empty Search")
-
-            LoadingStateView()
-                .previewDisplayName("Loading")
-
-            ErrorStateView(
-                title: "Error",
-                message: "Something went wrong",
-                retryAction: {}
-            )
-            .previewDisplayName("Error")
-        }
     }
 }

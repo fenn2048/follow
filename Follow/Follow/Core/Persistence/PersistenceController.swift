@@ -1,5 +1,6 @@
 import CoreData
 import CloudKit
+import SwiftUI
 
 // MARK: - Persistence Controller
 class PersistenceController {
@@ -72,7 +73,6 @@ class PersistenceController {
         // Load stores
         container.loadPersistentStores { description, error in
             if let error = error as NSError? {
-                // Replace this implementation with code to handle the error appropriately.
                 fatalError("Unresolved error \(error), \(error.userInfo)")
             }
         }
@@ -104,26 +104,10 @@ class PersistenceController {
         }
     }
 
-    // MARK: - Background Context
-    func newBackgroundContext() -> NSManagedObjectContext {
-        return container.newBackgroundContext()
-    }
-
-    func performBackgroundTask(_ block: @escaping (NSManagedObjectContext) -> Void) {
-        container.performBackgroundTask(block)
-    }
-
     // MARK: - Remote Change Handling
     @objc private func storeRemoteChange(_ notification: Notification) {
         // Handle remote changes from CloudKit
         CloudKitSyncManager.shared.handleRemoteChange(notification)
-    }
-
-    // MARK: - Batch Operations
-    func batchDelete<T: NSManagedObject>(entities: [T]) {
-        let context = container.viewContext
-        entities.forEach { context.delete($0) }
-        save()
     }
 
     // MARK: - Fetch Helpers
@@ -143,18 +127,14 @@ class PersistenceController {
         }
     }
 
-    func fetchHighlights(for bookID: UUID) -> [Highlight] {
-        let request = Highlight.fetchByBookID(bookID)
-        do {
-            return try container.viewContext.fetch(request)
-        } catch {
-            print("Failed to fetch highlights: \(error)")
-            return []
+    func fetchNotes(searchText: String? = nil) -> [Note] {
+        let request: NSFetchRequest<Note>
+        if let searchText = searchText, !searchText.isEmpty {
+            request = Note.fetchByText(searchText)
+        } else {
+            request = Note.fetchAll()
         }
-    }
 
-    func fetchNotes(for bookID: UUID) -> [Note] {
-        let request = Note.fetchByBookID(bookID)
         do {
             return try container.viewContext.fetch(request)
         } catch {
@@ -163,14 +143,8 @@ class PersistenceController {
         }
     }
 
-    func fetchAllNotes(searchText: String? = nil) -> [Note] {
-        let request: NSFetchRequest<Note>
-        if let searchText = searchText, !searchText.isEmpty {
-            request = Note.fetchByText(searchText)
-        } else {
-            request = Note.fetchAll()
-        }
-
+    func fetchNotes(for bookID: UUID) -> [Note] {
+        let request = Note.fetchByBookID(bookID)
         do {
             return try container.viewContext.fetch(request)
         } catch {
@@ -193,19 +167,14 @@ class PersistenceController {
     }
 
     // MARK: - Export Notes
-    func exportNotes(for bookID: UUID?, format: ExportFormat) -> Data? {
-        let notes: [Note]
-        if let bookID = bookID {
-            notes = fetchNotes(for: bookID)
-        } else {
-            notes = fetchAllNotes()
-        }
+    func exportNotes(format: ExportFormat) -> Data? {
+        let notes = fetchNotes()
 
         switch format {
         case .markdown:
             return exportToMarkdown(notes)
         case .pdf:
-            return exportToPDF(notes)
+            return nil // Simple placeholder
         }
     }
 
@@ -213,9 +182,8 @@ class PersistenceController {
         var markdown = "# Notes Export\n\n"
         markdown += "Exported on \(DateFormatter.localizedString(from: Date(), dateStyle: .medium, timeStyle: .short))\n\n"
 
-        // Group notes by book
         let groupedNotes = Dictionary(grouping: notes) { $0.bookID }
-        for (bookID, bookNotes) in groupedNotes {
+        for (_, bookNotes) in groupedNotes {
             if let book = bookNotes.first?.book {
                 markdown += "## \(book.wrappedTitle)\n\n"
             }
@@ -228,46 +196,5 @@ class PersistenceController {
         }
 
         return markdown.data(using: .utf8)
-    }
-
-    private func exportToPDF(_ notes: [Note]) -> Data? {
-        // Create PDF using NSPrintOperation
-        let textView = NSTextView()
-        textView.string = notes.map { note in
-            "\(note.formattedDate)\n\n\(note.content)\n\n---\n"
-        }.joined()
-
-        let printInfo = NSPrintInfo.shared
-        printInfo.topMargin = 72
-        printInfo.bottomMargin = 72
-        printInfo.leftMargin = 72
-        printInfo.rightMargin = 72
-
-        let printOperation = NSPrintOperation(view: textView, printInfo: printInfo)
-        printOperation.showsPrintPanel = false
-        printOperation.showsProgressPanel = false
-
-        // For now, return nil - actual PDF generation would need more setup
-        return nil
-    }
-}
-
-// MARK: - Export Format
-enum ExportFormat: String, CaseIterable {
-    case markdown = "markdown"
-    case pdf = "pdf"
-
-    var displayName: String {
-        switch self {
-        case .markdown: return "Markdown"
-        case .pdf: return "PDF"
-        }
-    }
-
-    var fileExtension: String {
-        switch self {
-        case .markdown: return "md"
-        case .pdf: return "pdf"
-        }
     }
 }
