@@ -1,0 +1,165 @@
+/* FollowReader English Localization */
+
+/* Library */
+"library.title" = "Library";
+"library.empty.title" = "Your Library is Empty";
+"library.empty.message" = "Drag and drop EPUB, PDF, or TXT files here to add books";
+"library.import.button" = "Import Books";
+"library.search.placeholder" = "Search books...";
+"library.sort.title" = "Sort Books By";
+"library.sort.lastRead" = "Last Read";
+"library.sort.addedDate" = "Date Added";
+"library.sort.bookTitle" = "Title";
+
+/* Book */
+"book.delete.title" = "Delete Book";
+"book.delete.message" = "Are you sure you want to delete this book? This action cannot be undone.";
+"book.delete.button" = "Delete";
+"book.cancel.button" = "Cancel";
+"book.open" = "Open";
+"book.markUnread" = "Mark as Unread";
+"book.showInFinder" = "Show in Finder";
+"book.share" = "Share";
+
+/* Reader */
+"reader.loading" = "Loading...";
+"reader.page.current" = "Page %lld of %lld";
+"reader.page.percentage" = "%lld%%";
+"reader.sidebar.toggle" = "Toggle Sidebar";
+"reader.search" = "Search";
+"reader.settings" = "Settings";
+"reader.fullscreen" = "Full Screen";
+
+/* Table of Contents */
+"toc.title" = "Table of Contents";
+"toc.empty" = "No Table of Contents";
+"toc.search.placeholder" = "Search...";
+
+/* Search */
+"search.placeholder" = "Search in book...";
+"search.noResults" = "No results found";
+"search.results.count" = "%lld results";
+"search.result.of" = "%lld of %lld";
+
+/* Notes */
+"notes.title" = "Notes";
+"notes.empty.title" = "No Notes Yet";
+"notes.empty.message" = "Highlight text while reading to add notes";
+"notes.search.placeholder" = "Search notes...";
+"notes.export.title" = "Export Notes";
+"notes.export.all" = "Export All as Markdown";
+"notes.export.book" = "Export %@ Notes";
+"notes.delete.title" = "Delete Note";
+"notes.delete.message" = "Are you sure you want to delete this note?";
+"notes.add.title" = "Add Note";
+"notes.add.save" = "Save Note";
+"notes.add.cancel" = "Cancel";
+
+/* Highlight */
+"highlight.color.yellow" = "Yellow";
+"highlight.color.green" = "Green";
+"highlight.color.blue" = "Blue";
+"highlight.color.pink" = "Pink";
+"highlight.color.purple" = "Purple";
+
+/* Settings */
+"settings.title" = "Settings";
+"settings.reading" = "Reading";
+"settings.sync" = "iCloud";
+"settings.about" = "About";
+
+/* Reading Settings */
+"settings.reading.appearance" = "Appearance";
+"settings.reading.theme" = "Theme";
+"settings.reading.theme.light" = "Light";
+"settings.reading.theme.dark" = "Dark";
+"settings.reading.font" = "Font";
+"settings.reading.font.family" = "Font Family";
+"settings.reading.font.size" = "Size";
+"settings.reading.font.lineSpacing" = "Line Spacing";
+"settings.reading.font.paragraphSpacing" = "Paragraph Spacing";
+"settings.reading.presets" = "Presets";
+"settings.reading.reset" = "Reset to Defaults";
+
+/* Font Presets */
+"preset.default" = "Default";
+"preset.compact" = "Compact";
+"preset.comfortable" = "Comfortable";
+"preset.largePrint" = "Large Print";
+"preset.novel" = "Novel";
+"preset.technical" = "Technical";
+
+/* Sync Settings */
+"settings.sync.status" = "iCloud Status";
+"settings.sync.status.ready" = "Ready";
+"settings.sync.status.syncing" = "Syncing...";
+"settings.sync.status.upToDate" = "Up to Date";
+"settings.sync.lastSynced" = "Last Synced";
+"settings.sync.options" = "Sync Options";
+"settings.sync.progress" = "Reading Progress";
+"settings.sync.notes" = "Notes & Highlights";
+"settings.sync.readerSettings" = "Reader Settings";
+"settings.sync.bookFiles" = "Book Files";
+"settings.sync.bookFiles.limit" = "Book files are limited to 100MB each";
+"settings.sync.syncNow" = "Sync Now";
+"settings.sync.deleteData" = "Delete iCloud Data";
+
+/* About */
+"about.title" = "FollowReader";
+"about.version" = "Version %@";
+"about.description" = "A beautiful reading app for macOS";
+"about.formats" = "Supports EPUB, PDF, and TXT formats";
+"about.privacy" = "Privacy Policy";
+"about.terms" = "Terms of Service";
+"about.support" = "Contact Support";
+"about.copyright" = "© 2024 FollowReader. All rights reserved.";
+
+/* Import */
+"import.title" = "Import Books";
+"import.message" = "Select EPUB, PDF, or TXT files to add to your library";
+"import.choose" = "Choose Files";
+"import.importing" = "Importing...";
+"import.error.invalidFile" = "The file is invalid or corrupted";
+"import.error.unsupportedFormat" = "This file format is not supported";
+"import.error.fileTooLarge" = "The file exceeds the 100MB limit";
+"import.error.duplicateBook" = "This book is already in your library";
+"import.error.copyFailed" = "Failed to copy the file";
+
+/* Empty State */
+"empty.library.title" = "Your Library is Empty";
+"empty.library.message" = "Drag and drop EPUB, PDF, or TXT files here to add books";
+"empty.notes.title" = "No Notes Yet";
+"empty.notes.message" = "Highlight text while reading to add notes";
+"empty.search.title" = "No results found";
+"empty.search.message" = "Try different keywords";
+
+/* Buttons */
+"button.ok" = "OK";
+"button.cancel" = "Cancel";
+"button.delete" = "Delete";
+"button.save" = "Save";
+"button.close" = "Close";
+"button.open" = "Open";
+"button.import" = "Import";
+"button.export" = "Export";
+"button.sync" = "Sync";
+"button.reset" = "Reset";
+"button.apply" = "Apply";
+
+/* Formats */
+"format.epub" = "EPUB";
+"format.pdf" = "PDF";
+"format.txt" = "TXT";
+
+/* File Size */
+"size.bytes" = "%lld bytes";
+"size.kb" = "%.1f KB";
+"size.mb" = "%.1f MB";
+"size.gb" = "%.2f GB";
+
+/* Date */
+"date.justNow" = "Just now";
+"date.minutesAgo" = "%lld minutes ago";
+"date.hoursAgo" = "%lld hours ago";
+"date.yesterday" = "Yesterday";
+"date.daysAgo" = "%lld days ago";
